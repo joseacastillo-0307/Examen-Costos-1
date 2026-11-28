@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica - Contabilidad de Costos I</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .quiz-container {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 680px;
+            width: 100%;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            font-weight: bold;
+            color: #555;
+            font-size: 0.95rem;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        h2 {
+            color: #1a1a1a;
+            font-size: 1.15rem;
+            margin-bottom: 20px;
+            line-height: 1.45;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button.option-btn {
+            padding: 13px 16px;
+            font-size: 0.98rem;
+            text-align: left;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #212529;
+        }
+        button.option-btn:hover:not(:disabled) {
+            background-color: #e9ecef;
+            border-color: #adb5bd;
+        }
+        button.option-btn:disabled {
+            cursor: default;
+        }
+        .correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+        .incorrect {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+        }
+        #feedback {
+            margin-top: 18px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            text-align: center;
+        }
+        #next-btn {
+            margin-top: 18px;
+            width: 100%;
+            padding: 13px;
+            font-size: 1rem;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: none;
+        }
+        #next-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="stats">
+        <span id="progress">Pregunta 1</span>
+        <span id="score">Aciertos: 0 | Errores: 0</span>
+    </div>
+    <h2 id="question-text">Cargando pregunta...</h2>
+    <div class="options" id="options-container"></div>
+    <div id="feedback"></div>
+    <button id="next-btn" onclick="cargarPregunta()">Siguiente Pregunta ➔</button>
+</div>
+
+<script>
+    const preguntas = [
+        {
+            pregunta: "El siguiente enunciado, “Proporcionar a los clientes productos y servicios que satisfagan de manera consistente sus necesidades y sus expectativas”, se refiere a:",
+            opciones: [
+                "Calidad",
+                "Cero defectos",
+                "Justo a tiempo",
+                "Costeo como meta",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "El uso del método del inventario perpetuo genera el uso de tarjetas de registros del libro mayor auxiliar a fin de contabilizar los inventarios de materiales, por lo tanto el monto de la totalización de las tarjetas debe ser igual a:",
+            opciones: [
+                "Al total de las compras",
+                "Al saldo de la cuenta Inventario de trabajo externo",
+                "Al saldo de la cuenta Inventario de Productos en Proceso",
+                "Todas las anteriores",
+                "Ninguna de las anteriores (saldo de la cuenta de control de inventario de materiales)"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "Como parte de su trabajo, los contadores de costos interpretan los resultados, los reportan a la administración y proporcionan análisis que ayudan a la toma de decisiones. ¿A cuál de los siguientes departamentos sirven de ayuda los contadores de costos, según lo expuesto en el planteamiento?:",
+            opciones: [
+                "Proveedores",
+                "Marketing",
+                "Clientes",
+                "Todas las anteriores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "El costo se define como el “valor” sacrificado para adquirir bienes o servicios, que se mide en bolívares mediante la reducción de activos o al incurrir en pasivos. En el momento de la adquisición el costo en que se incurre es para lograr beneficios presentes o futuros. Según este planteamiento diga: ¿cuál de los siguientes enunciados es correcto?:",
+            opciones: [
+                "Cuando no se utilizan los beneficios los costos se vuelven gastos",
+                "Los costos expirados que pueden dar beneficios futuros se clasifican como activos",
+                "Los gastos se confrontan con los ingresos para determinar la utilidad o pérdida",
+                "Todas las anteriores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "Indique el tratamiento contable cuando la variación de carga fabril no es significativa:",
+            opciones: [
+                "Se distribuye entre la cuenta de Inventario de Productos en Proceso, Inventario de Productos Terminados y Carga Fabril Real",
+                "Se asigna al Costo de Venta",
+                "Se registra a la cuenta Inventario de Productos en Proceso",
+                "Todas las anteriores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "¿Cuál de las siguientes alternativas no corresponde a los impactos ocasionados por la producción integrada de computadora?:",
+            opciones: [
+                "La producción integrada por computadora reduce los costos de mano de obra directa",
+                "El porcentaje que representan los costos indirectos en base a la M.O.D se ha incrementado significativamente",
+                "El uso extensivo de los equipos de capitales en las fábricas automatizadas ha ocasionado que la depreciación aumente indistintamente de los volúmenes de la producción",
+                "Todas las anteriores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "¿Cuál de los siguientes planteamientos no corresponde con el concepto de administración de costos?:",
+            opciones: [
+                "En lugar de centrar la atención sobre lo que ha ocurrido, la administración de los costos pone de relieve el impacto pasado de las condiciones económicas",
+                "No reconoce el cambio por la automatización en la estructura de costos cuando se proporciona información relativa al costo del producto",
+                "Tiene como base la producción en masa de un producto maduro con características conocidas y con una tecnología estable",
+                "Todas las anteriores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "El almacén de materiales directos o el Almacén de Materiales, es una cuenta de activo que muestra:",
+            opciones: [
+                "Los materiales directos utilizados en la fabricación de los productos terminados",
+                "Los materiales directos disponibles que formarán parte del producto terminado",
+                "Los materiales directos comprados durante el periodo",
+                "Los materiales directos disponibles para la venta",
+                "Todas menos la opción D"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "En la cuenta descuentos no tomados se registra:",
+            opciones: [
+                "Los descuentos por pronto pago vigentes por aprovechar",
+                "Los descuentos aprovechados en la compra de materiales",
+                "Los descuentos no aprovechados en la compra de materiales",
+                "Todas las anteriores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "La clasificación del costo que se basa con la relación en el producto cambiará a medida que cambia la relación. ¿Cuál de las siguientes premisas corresponde a este precepto?:",
+            opciones: [
+                "El papel es el material directo si se usa en la manufactura de talonarios pre impresos de factura",
+                "La tinta es un material indirecto cuando se emplea en la manufactura de talonarios pre impresos de factura",
+                "El personal de seguridad de una planta manufacturera es un costo de mano de obra directa",
+                "B y C",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "Al aplicar la planeación y control la gerencia toma decisiones y formula estrategias como:",
+            opciones: [
+                "Nivel de impuestos",
+                "Nivel de riesgos",
+                "Nivel de presupuestos",
+                "Todas las anteriores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "En el pool de costos, los datos que pueden encontrarse se clasifican en diversas categorías según son:",
+            opciones: [
+                "Relación con la venta",
+                "El departamento donde incurrieron",
+                "La capacidad para separarlos",
+                "Las áreas funcionales"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "La siguiente definición: son aquellos costos que se cancelan inmediatamente, puesto que no puede determinarse ninguna relación entre costos e ingreso. Corresponde a:",
+            opciones: [
+                "Costo Primo",
+                "Costo Relevante",
+                "Costo del Producto",
+                "Todas las anteriores",
+                "Ninguna de las anteriores (Costos del Periodo)"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "La siguiente definición: es aquel que se genera cuando los empleados no tienen trabajo por realizar, pero se les paga por su tiempo. Corresponde a:",
+            opciones: [
+                "Tiempo Indeterminado",
+                "Tiempo Ocioso",
+                "Tiempo de Procesamiento",
+                "A y C",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "A fin de determinar el costo de los materiales directos disponibles para su uso, la empresa debe tomar:",
+            opciones: [
+                "El saldo inicial del almacén de materiales directos más las compras netas de materiales",
+                "El saldo final del almacén de materiales directos más las compras netas de materiales",
+                "Compras netas Nacionales más los fletes inventariables",
+                "Compras Brutas Nacionales menos las devoluciones a proveedores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "La adopción de una meta consistente en un mejoramiento continuo obliga a la eliminación sistemática y continua de los desperdicios ya sea que se trate del:",
+            opciones: [
+                "Tiempo del personal",
+                "Consumo de los materiales",
+                "El capital gastado en actividades que no añaden valor a los productos",
+                "Todas las anteriores",
+                "A y B",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "Las estimaciones del costo de los productos influyen en, excepto por:",
+            opciones: [
+                "Las decisiones de introducción de nuevos productos",
+                "El diseño del producto",
+                "La necesidad de requerir fuertes inversiones en ingeniería",
+                "La necesidad de requerir fuertes inversiones para nuevos procesos",
+                "C y D",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "El sistema que vincula el consumo de los recursos con las actividades que desempeña una compañía y asigna los costos de las actividades a los productos o a los clientes se denomina, excepto por:",
+            opciones: [
+                "Costos como meta",
+                "Costo por absorción",
+                "Costo basado en las transacciones",
+                "A y B",
+                "Todas las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "Varias organizaciones que operan en el sector privado disponen de exámenes profesionales mediante los cuales certifican un reconocimiento para los contadores. Entre las instituciones profesionales se encuentran:",
+            opciones: [
+                "Instituto Americano de Contadores Públicos Certificados",
+                "Instituto de Auditoría Interna",
+                "Sociedad de Estimación y Análisis de Costos",
+                "Todas las anteriores",
+                "A y B"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "Entre los costos indirectos de fábrica se encuentran:",
+            opciones: [
+                "La depreciación de la fábrica",
+                "La contribución patronal de la mano de obra indirecta",
+                "La provisión para fallas y mermas",
+                "Todas las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "La contabilidad Financiera se ocupa principalmente de los estados financieros para uso externo de quienes proveen los fondos de la entidad. Entre los proveedores de fondos están:",
+            opciones: [
+                "Los accionistas",
+                "Los Acreedores",
+                "Los Analistas financieros",
+                "Todas las anteriores",
+                "a y b"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "El siguiente término: significa el grado hasta el cual el producto cumple con sus especificaciones corresponde a:",
+            opciones: [
+                "Calidad",
+                "Tiempo ocioso",
+                "Sistema más que jalar que de empujar",
+                "Todas las anteriores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "El proceso de la contabilidad gerencial que se refiere a la determinación de las razones o relaciones de la actividad informada con otros hechos y circunstancias de carácter económico se define como:",
+            opciones: [
+                "Identificación",
+                "Medición",
+                "Acumulación",
+                "Análisis",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "El proceso donde la gerencia utiliza la contabilidad gerencial con el propósito de garantizar la integridad de la información financiera relacionada con las actividades de una organización y sus recursos se conoce como:",
+            opciones: [
+                "Evaluación",
+                "Control",
+                "Planeación",
+                "Aseguramiento de la contabilidad",
+                "Todas menos la c",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "En un área especial de la economía, la economía de la información se considera como un:",
+            opciones: [
+                "Ingreso",
+                "Gasto",
+                "Costo",
+                "Bien",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "La siguiente definición: Son los costos asociados con la toma de decisiones de la alta gerencia a fin de maximizar su bienestar a expensas de los dueños. Corresponde a:",
+            opciones: [
+                "Costos directos",
+                "Costos indirectos",
+                "Costos totales",
+                "Costos de representación",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "Una vez que se implementa un sistema de contabilidad de costos, los controles y los contadores gerenciales deben:",
+            opciones: [
+                "Evaluar en forma cuidadosa las solicitudes de información no rutinaria de la gerencia",
+                "Evaluar meticulosamente el costo estimado de suministrar información",
+                "Evaluar en forma cuidadosa las solicitudes de información rutinaria de la gerencia",
+                "A y B",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "Al aplicar la planeación y control la gerencia toma decisiones y formula estrategias como:",
+            opciones: [
+                "Nivel de producción",
+                "Nivel de impuestos",
+                "Nivel de riesgo",
+                "Nivel de presupuestos",
+                "Todas las anteriores"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "La siguiente definición: se define como las metas de un gerente en particular que coinciden con las metas globales en la organización. Corresponde a:",
+            opciones: [
+                "Congruencia de opinión",
+                "Retroalimentación directa",
+                "Calidad total",
+                "Congruencia de auditoría",
+                "Ninguna de las anteriores (Congruencia de metas)"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "La siguiente definición: es aquel que está integrado por los ingresos y costos pasados necesarios para el costeo de los productos y la evaluación del desempeño. Corresponde a:",
+            opciones: [
+                "Estado de resultados",
+                "Pool de costos",
+                "Costos indirectos de fabricación",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "En el pool de costos, los datos que pueden encontrarse se clasifican en diversas categorías según su:",
+            opciones: [
+                "Relación con la producción",
+                "La capacidad para asociarlos",
+                "Las áreas funcionales",
+                "Todas las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "La siguiente definición: son aquellos costos relacionados con la transformación de los materiales directos en productos terminados. Corresponde a:",
+            opciones: [
+                "Costos totales",
+                "Costos indirectos",
+                "Costos de conversión",
+                "Costos primos",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "Los costos mixtos son aquellos que están compuestos en fijos y variables, a lo largo de varios rangos relevantes de operación. Existen dos tipos de costos mixtos, estos son:",
+            opciones: [
+                "Costos fijos y costos secuenciales",
+                "Costos comprometidos y costos discrecionales",
+                "Costos semivariables y costos escalonados",
+                "Costos variables y costos directos",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "La siguiente definición: son aquellos costos que se cancelan inmediatamente, puesto que no puede determinarse ninguna relación entre costo e ingreso. Corresponde a:",
+            opciones: [
+                "Costo primo",
+                "Costo relevante",
+                "Costos del producto",
+                "Costos del periodo",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "El proceso donde deben revisarse los artículos para tener la seguridad de que no estén dañados y cumplan con las especificaciones de la orden de compra y de la lista de empaque se conoce como:",
+            opciones: [
+                "Producción",
+                "Venta",
+                "Recepción",
+                "Compra",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "En un sistema de inventario periódico la compra de materiales se registra en una cuenta titulada:",
+            opciones: [
+                "Inventario inicial de materiales",
+                "Compra de materias primas",
+                "Inventario de material directo",
+                "Inventario de mercancía en tránsito",
+                "Ninguna de las anteriores (Compras)"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "La siguiente definición: es el método que se utiliza cuando los materiales son relativamente económicos o no esenciales. Corresponde a:",
+            opciones: [
+                "Método promedio",
+                "Método fijo",
+                "Método doble compartimiento",
+                "Método escalonado",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "El plan ABC se utiliza cuando una empresa tiene:",
+            opciones: [
+                "Una gran cantidad de ítemes individuales cada uno con un valor diferente",
+                "Una gran cantidad de ítemes individuales cada uno con un valor igual",
+                "Una pequeña cantidad de ítemes individuales cada uno con un valor diferente",
+                "Una pequeña cantidad de ítemes individuales cada uno con un valor igual",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "El reporte donde se indica el número de horas trabajadas, la descripción del trabajo realizado y la tasa salarial del empleado, se conoce como:",
+            opciones: [
+                "Tarjeta de tiempo",
+                "Boleta de trabajo",
+                "Nómina de fábrica",
+                "Nómina indirecta",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "41) ¿Cuál de las siguientes alternativas no corresponde al procedimiento de control de materiales denominado \"sistema de pedido automático\"?",
+            opciones: [
+                "a) Cuando se alcanza el punto de pedido predeterminado, el computador en forma automática clasifica la tarjeta de materiales",
+                "b) Los pedidos se hacen automáticamente tan pronto como el nivel de inventario alcanza una cantidad predeterminada del punto de pedido",
+                "c) Es particularmente conveniente cuando una empresa emplea un computador",
+                "d) Todas las alternativas",
+                "e) Ninguna de las alternativas"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "42) El siguiente enunciado \"en lugar de usar el enfoque tradicional consistente en incrementar los costos, esta es una técnica de costeo impulsada por el mercado que sirve para examinar la relación entre los precios y los costos\" se refiere a:",
+            opciones: [
+                "a. Costeo como meta",
+                "b. Sistema de empujar",
+                "c. Actividades que agregan valor",
+                "d. Cero efectos",
+                "e. Ninguna de las alternativas"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "43) En el pool de costos los datos que pueden encontrarse se clasifican en diversas categorías, una de ellas es:",
+            opciones: [
+                "a. El departamento donde serán trasladados",
+                "b. La relación con la venta",
+                "c. La capacidad para separarlos",
+                "d. Las áreas funcionales",
+                "e. Todas las alternativas"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "44) ¿Cuál de las siguientes alternativas no corresponde al procedimiento de control de materiales denominado \"sistema de pedido automático cuando se alcanza el punto de pedido predeterminado el computador en forma automática\"?",
+            opciones: [
+                "a. Clasifica la tarjeta de materiales",
+                "b. Los pedidos se hacen automáticamente tan pronto como el nivel de inventario alcanza una cantidad predeterminada del punto de pedido",
+                "c. Es particularmente conveniente cuando una empresa emplea un computador",
+                "d. Todas las alternativas",
+                "e. Ninguna de las alternativas"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "45) ¿Cuál de las siguientes alternativas no se corresponde con el elemento de materiales directos?",
+            opciones: [
+                "a. Son los elementos básicos que se transforman en productos terminados a través de la mano de obra y los costos indirectos de fabricación",
+                "b. Pueden asociarse fácilmente al producto y representar un costo importante de producto terminado",
+                "c. Los materiales directos junto con la mano de obra directa se clasifican como costos primos",
+                "d. Ninguna de las alternativas",
+                "e. Todas las alternativas"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "46) Entre los costos indirectos de fábrica se encuentran:",
+            opciones: [
+                "a. La provisión para fallas y mermas",
+                "b. La depreciación de la fábrica",
+                "c. La contribución patronal de la mano de obra indirecta",
+                "d. Todas las alternativas",
+                "e. Ninguna de las alternativas"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "47) Es una solicitud escrita a un proveedor por determinados artículos a un precio convenido:",
+            opciones: [
+                "a. Orden de compra",
+                "b. Requisición de materiales",
+                "c. Requisición de compra",
+                "d. Informe de recepción",
+                "e. Ninguna de las alternativas"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "48) ¿Cuál de los siguientes planteamientos corresponde a los sistemas flexibles de manufactura?",
+            opciones: [
+                "a. Mantener los tiempos de carga o de cambio de sistema de la máquina",
+                "b. Cuando han sido dispuestas y organizadas de manera conveniente las máquinas de herramientas controladas por computadoras también mejoran la calidad del producto y la confiabilidad",
+                "c. Los excesos de producción controlados manualmente, incluyendo el diseño asistido y a la manufactura asistida manualmente",
+                "d. Todas las alternativas",
+                "e. Ninguna de las alternativas"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "49) La congruencia de metas de una empresa con la de sus trabajadores puede tener limitaciones por varias causas. ¿Cuál de las siguientes alternativas corresponde a alguna de las limitaciones?",
+            opciones: [
+                "a. Los individuos adoptan las aspiraciones de la compañía como propias",
+                "b. Los individuos tratan de lograr las metas colectivas en la medida de lo posible",
+                "c. Los individuos adoptan las metas de la administración si los sacrificios requeridos exceden los beneficios resultantes",
+                "d. Todas las alternativas",
+                "e. Ninguna de las alternativas"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "50) Los costos que no están directamente ni indirectamente relacionados con el producto y no son inventariados se denominan:",
+            opciones: [
+                "a. Costos directos",
+                "b. Costos predeterminados",
+                "c. Costos comprometidos",
+                "d. Costos del producto",
+                "e. Ninguna de las alternativas (Costos del Periodo)"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "51) El siguiente enunciado \"reducen los insumos mediante la adaptación de un proceso de producción continua\" se define:",
+            opciones: [
+                "a. Costeo como meta",
+                "b. Calidad",
+                "c. Filosofía Justo a tiempo",
+                "d. Cero defectos",
+                "e. Ninguna de las anteriores"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "52) ¿Cuál afirmación es correcta?",
+            opciones: [
+                "a. Un formato de requisición de materiales es simplemente otro nombre para un formato de requisición de compra",
+                "b. Por lo general se realizan tres copias de una requisición de compra: el original es para el departamento de compras, una copia para el empleado de la fábrica (almacén) y otra para el departamento de recepción",
+                "c. Para propósitos de control interno la cantidad solicitada no debe revelarse en la copia de la orden de compra enviada al proveedor",
+                "d. Para propósitos de control interno los tres documentos (orden de compra, informe de recepción y factura del vendedor) deben compararse y aprobarse por una persona independiente"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "En un sistema de inventario perpetuo la compra de materiales indirectos se registra en la cuenta:",
+            opciones: [
+                "Ninguna de las anteriores",
+                "Inventario de Materiales Directos",
+                "Inventario de Suministros",
+                "Todas las anteriores",
+                "Compras",
+                "Carga Fabril"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "El total de los costos indirectos de fabricación fijos permanece constante dentro del rango relevante, independientemente de los cambios en los niveles dentro de ese rango. ¿Cuál enunciado es correcto?",
+            opciones: [
+                "Los costos indirectos de fabricación fijos unitarios disminuyen a medida que la producción disminuye",
+                "Ninguna de las anteriores",
+                "Todas las anteriores",
+                "Los costos indirectos de fabricación fijos por unidad disminuyen a medida que la producción aumenta",
+                "Los costos indirectos de fabricación fijos se mantienen constantes a medida que la producción se incrementa"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "El siguiente concepto: “La máxima producción alcanzable teniendo en cuenta interrupciones previsibles e inevitables en la producción, pero sin considerar pedidos de ventas” corresponde a:",
+            opciones: [
+                "Ninguna de las anteriores",
+                "Capacidad productiva normal o de largo plazo",
+                "Todas las anteriores",
+                "Capacidad ideal",
+                "Capacidad productiva práctica o realista"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "Si una empresa considera que el costo de un producto debe basarse en un costo promedio que tome en consideración las interrupciones relacionadas con ... y las fluctuaciones recurrentes en la demanda de los clientes y se supone que los demás factores permanecen constantes, la empresa debe utilizar la ....",
+            opciones: [
+                "Capacidad productiva normal o de largo plazo",
+                "Capacidad productiva práctica o realista",
+                "Capacidad productiva teórica o ideal",
+                "Todas las anteriores"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "El documento fuente para el control de la mano de obra indirecta en un sistema de costeo por órdenes específicas es:",
+            opciones: [
+                "Opción a y c",
+                "Proyección de horas",
+                "Tarjeta de tiempo",
+                "Boleta de tiempo",
+                "Ninguna de las anteriores",
+                "Boleta de trabajo",
+                "Todas las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "Una vez determinado el nivel de producción estimado, una compañía debe desarrollar algunos procedimientos para obtener un estimativo satisfactorio de los costos indirectos de fabricación. Por lo general, se prepara un presupuesto de carga fabril estimado para el periodo siguiente. ¿Cuál de los siguientes procedimientos se utiliza para generar el presupuesto de Carga Fabril?",
+            opciones: [
+                "Ninguna de las anteriores",
+                "No debe existir clasificación alguna de los costos indirectos de fabricación",
+                "Cada concepto debe clasificarse como costos indirectos fijos o como costos directos variables, los costos mixtos deben descomponerse en su parte fija o variable",
+                "Cada concepto debe clasificarse como costos indirectos fijos, variables y mixtos",
+                "Todas las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "La requisición de materiales refleja la cantidad que se carga a la producción por los materiales utilizados. El cálculo del costo total de los materiales entregados se debe determinar:",
+            opciones: [
+                "Todas las anteriores",
+                "Multiplicando el costo unitario obtenido de acuerdo al método de valoración que se aplique por la cantidad de materiales entregados",
+                "Ninguna de las anteriores",
+                "Multiplicando el costo unitario que valora el inventario inicial por la cantidad de materiales entregados",
+                "Multiplicando el costo unitario de la compra por la cantidad de materiales entregados"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "¿Cuál de los siguientes planteamientos genera una subaplicación de los costos indirectos de fabricación?",
+            opciones: [
+                "Todas las anteriores",
+                "Surge cuando existe una variación de consumo diferente a la presupuestada",
+                "Ninguna de las anteriores",
+                "La variación de eficiencia ha sido el resultado de haber utilizado más tiempo de trabajo que lo esperado y el nivel de actividad real utilizado está por debajo de lo planeado"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "Una filosofía dirigida por el mercado exige una rápida información de costos empezando desde la concepción del producto hasta las fases de distribución final, servicio y de seguimiento. Los administradores usan la información del costo del producto para tomar una variedad de decisiones estratégicas, excepto por:",
+            opciones: [
+                "Todas las anteriores",
+                "Fijación de precios",
+                "Selección de los costos de los productos que se deberán manufacturar",
+                "Aceptación de órdenes de ventas",
+                "Rechazo de órdenes de ventas",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 5
+        },
+        {
+            pregunta: "Cada día, el supervisor compara el tiempo que se haya reportado en los documentos e investiga cualquier diferencia. Si la diferencia es ..... , excepto por:",
+            opciones: [
+                "Tiempo perdido y se carga a Costos Indirectos de Fábrica",
+                "Tiempo ocioso y se carga a Costos Directos de Fábrica",
+                "Todas las anteriores",
+                "Tiempo inactivo y se carga a Costos Indirectos de Fábrica",
+                "Ninguna de las anteriores",
+                "Tiempo ocioso y se carga a Costos Indirectos de Fábrica"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "La capacidad que se refiere a la falta temporal de uso de las instalaciones que resulta de una disminución de la demanda por los productos o servicios recibe el nombre de:",
+            opciones: [
+                "Capacidad improductiva",
+                "Capacidad teórica",
+                "Ninguna de las anteriores",
+                "Capacidad excesiva",
+                "Opción b y c",
+                "Capacidad ociosa"
+            ],
+            correcta: 5
+        },
+        {
+            pregunta: "Los administradores consideran la calidad como una característica fundamental para reducir los costos de manufactura a largo plazo. Para ello aplican:",
+            opciones: [
+                "Mejoramiento de los desperdicios",
+                "Normativas como “produzca y reprocese en caso de que haya defectos”",
+                "Ninguna de las anteriores",
+                "Las técnicas de corrección en el lugar de los hechos"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "Mantener cantidades excesivas de materias primas y de todos los insumos para fabricar los productos terminados ocasiona lo siguiente, excepto por:",
+            opciones: [
+                "Paralización del proceso productivo por falta de materias primas",
+                "Aumento de los costos administrativos relacionados con el mantenimiento de los registros",
+                "Incremento del riesgo de robos, de obsolescencia tecnológica y deterioros físicos",
+                "Incremento en los costos de los seguros e impuestos sobre la propiedad",
+                "Costo adicional de espacio de almacenamiento",
+                "Aumento de costos de manejo y de las transferencias de inventarios"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "Un costeo por órdenes de trabajo es apropiado para empresas dedicadas a:",
+            opciones: [
+                "Lavanderías",
+                "Forjado de piezas",
+                "Todas las anteriores",
+                "Carpinterías",
+                "Ensambladoras",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "La perspectiva de la administración de costos sostiene que el inventario es:",
+            opciones: [
+                "Todas las anteriores",
+                "Una inversión indispensable",
+                "Un mal necesario",
+                "Un gasto excesivo",
+                "Ninguna de las anteriores",
+                "Un desperdicio"
+            ],
+            correcta: 5
+        },
+        {
+            pregunta: "Es de gran importancia que una compañía cuente con un buen sistema de control de inventario de materiales. El logro de un buen control mantiene los costos a nivel mínimo y la producción de planta en un plan de trabajo constante e ininterrumpido. De los siguientes conceptos ¿cuál de ellos no debe emplearse en un sistema de control de inventarios?",
+            opciones: [
+                "La inversión óptima en inventario se basa en técnicas cuantitativas diseñadas para minimizar el costo de mantener y organizar el inventario",
+                "La compra eficiente, la administración y la inversión en materiales dependen de un pronóstico exacto de ventas y de la programación de la producción",
+                "La reducción del inventario es el resultado del uso anormal y de encontrar usos alternativos o desechar los ítems necesarios",
+                "Ninguna de las anteriores",
+                "Todas las anteriores"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "Al contrario de los desechos, las unidades defectuosas requieren de un trabajo adicional antes de que puedan venderse como productos de primera calidad. ¿Cuál de los siguientes métodos utilizados para contabilizar los costos adicionales ocurridos para corregir las unidades defectuosas es incorrecto?",
+            opciones: [
+                "Cuando se determina la tasa de estimación de los costos indirectos de fábrica al inicio del año, los contadores deben incluir una estimación de los costos de reprocesamiento como costos indirectos de fábrica adicionales",
+                "Si las unidades defectuosas provienen de trabajos que impliquen requerimientos poco usuales, los costos adicionales de reprocesamiento deberán tratarse como costos directos de esa orden de trabajo",
+                "Ninguna de las alternativas",
+                "Los costos de reprocesamiento se cargan a Costos Indirectos de Fábrica- Control y a una cuenta de mayor auxiliar denominada Costos de Procesamiento",
+                "Si las unidades defectuosas se producen regularmente y son el resultado de requerimientos específicos de determinados trabajos, los costos deberán tratarse como costos indirectos departamentales",
+                "Todas las alternativas"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "La siguiente proposición “… en lugar de gastar mucho dinero para corregir las unidades … a efecto de que puedan venderse como productos de primera calidad, la empresa puede encontrar más rentable venderlas en su estado actual…” corresponde a, excepto por:",
+            opciones: [
+                "Ninguna de las alternativas",
+                "Unidades dañadas",
+                "Todas las alternativas",
+                "Desperdicios",
+                "Reproceso"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "La siguiente expresión “… hacen ahora posible reducciones más cuantiosas en los inventarios sin sacrificar la confiabilidad de los servicios” corresponde a, excepto por:",
+            opciones: [
+                "La manufactura flexible",
+                "Todas las alternativas",
+                "Ninguna de las alternativas",
+                "La filosofía de cero defectos",
+                "Justo a tiempo"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "La valuación del costo de los productos vendidos y de los inventarios finales se logra a través de la utilización de un denominador común. ¿Cuál de los siguientes señalamientos corresponde a ese denominador?",
+            opciones: [
+                "Costos totales de producción",
+                "Volumen de producción",
+                "Todas las anteriores",
+                "Costos unitarios",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "Las hojas de costos por órdenes de producción se diseñan para suministrar información. En ella se resume el valor de los materiales directos, mano de obra directa y costos indirectos de fabricación. ¿Cuál de los siguientes procedimientos no es aplicable a una orden de producción?",
+            opciones: [
+                "Con frecuencia los costos indirectos de fabricación se aplican al final de la orden de trabajo",
+                "Los costos de materiales indirectos y mano de obra directa se registran diaria o semanalmente",
+                "Ninguna de las anteriores",
+                "Los costos de los materiales directos y de la mano de obra directa se obtienen de las requisiciones de materiales y de los resúmenes de mano de obra",
+                "Todas las anteriores"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "La capacidad representada por la producción máxima que un departamento o fábrica es capaz de producir, sin considerar la falta de pedidos de venta o interrupciones en la producción, recibe el nombre de:",
+            opciones: [
+                "Capacidad productiva práctica o realista",
+                "Capacidad real esperada",
+                "Capacidad productiva normal o de largo plazo",
+                "Todas las anteriores",
+                "Ninguna de las anteriores (Capacidad teórica o ideal)"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "Las organizaciones de servicios desarrollan ciertos tipos de trabajos que difieren entre sí y usan diferentes formas de costeo por órdenes de trabajo. Las organizaciones de servicios incluyen:",
+            opciones: [
+                "Todas las anteriores",
+                "Imprentas, talleres de reparaciones, sastres",
+                "Servicios de profesionales… médicos, abogados, veterinarios, contadores y consultoría",
+                "Compañías de servicios de jardinería, metalmecánicas",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "Cuando una empresa manufacturera emplea en su proceso productivo distintos materiales directos con operaciones similares de procesamiento es conveniente que apliquen un sistema de costos:",
+            opciones: [
+                "Todas las anteriores",
+                "Opción a y c",
+                "Por operaciones",
+                "Ninguna de las anteriores",
+                "Por órdenes específicas",
+                "Por procesos"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "Los costos indirectos de fabricación variables cambian en proporción directa al nivel de producción, dentro del rango relevante:",
+            opciones: [
+                "Los costos indirectos de fabricación variables por unidad permanecen constantes a medida que la producción aumenta",
+                "Ninguna de las anteriores",
+                "Los costos indirectos de fabricación variables totales se incrementan a medida que la producción aumenta",
+                "Los costos indirectos de fabricación variables unitarios permanecen fijos a medida que la producción disminuye",
+                "Todas las anteriores"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "La siguiente proposición: “Los materiales directos y la mano de obra directa asociados se identifican y se acumulan. Los recursos referentes a los costos indirectos de fabricación generalmente no pueden imputarse… debido a ello los costos indirectos se aplican sobre una base informal”, corresponde a:",
+            opciones: [
+                "Todas las anteriores",
+                "Costeo ABC",
+                "Costeo por procesos",
+                "Ninguna de las anteriores",
+                "Costeo por operaciones",
+                "Órdenes de trabajo"
+            ],
+            correcta: 5
+        },
+        {
+            pregunta: "Los costos indirectos de fabricación subaplicados que resultan de significativos incrementos imprevistos en los precios deberían anularse:",
+            opciones: [
+                "Aumentando el costo de ventas, el inventario de productos en proceso y productos terminados",
+                "Todas las anteriores",
+                "Ninguna de las anteriores",
+                "Aumentando el costo de ventas",
+                "Disminuyendo el costo de ventas, el inventario de productos en proceso y productos terminados"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "¿Qué nivel de capacidad productiva no considera la demanda del producto pero al mismo tiempo tiene en cuenta las interrupciones previstas e inevitables en la producción?",
+            opciones: [
+                "Capacidad productiva a corto plazo",
+                "Ninguna de las anteriores",
+                "Capacidad productiva realista o práctica",
+                "Capacidad productiva normal",
+                "Todas las anteriores"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "En un sistema de Inventario Perpetuo la compra de materiales directos se registra en la cuenta:",
+            opciones: [
+                "Todas las anteriores",
+                "Inventario de suministros",
+                "Ninguna de las anteriores",
+                "Compras",
+                "Inventario de materiales directos"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "Al analizar la eficiencia de los trabajadores en la fábrica y los datos de costos la gerencia debe considerar:",
+            opciones: [
+                "Horas de mano de obra ociosa",
+                "Todas las anteriores",
+                "Ninguna de las anteriores",
+                "Un desglose de las horas trabajadas",
+                "Horas y bolívares totales de mano de obra"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "Las empresas preparan informes cuyo contenido es importante de acuerdo al usuario que les dé lectura, éstos se pueden preparar para proporcionar información a usuarios internos o externos. ¿Cuál de los siguientes señalamientos corresponde a características de los informes internos?",
+            opciones: [
+                "Todas las anteriores",
+                "El valor corriente de mercado o valor de reposición puede ser más útil que el monto realmente pagado",
+                "Pueden adoptar diferentes formas y están mucho menos restringidos",
+                "Son elaborados para satisfacer las necesidades específicas de la gerencia",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "El método de control de inventarios en el que se revisan los materiales disponibles en un ciclo regular o periódico recibe el nombre de:",
+            opciones: [
+                "Ninguna de las anteriores",
+                "Método mínimo máximo",
+                "Sistema de pedido automático",
+                "Todas las anteriores",
+                "Método de doble comportamiento",
+                "El Pedido cíclico"
+            ],
+            correcta: 5
+        },
+        {
+            pregunta: "Es apropiado utilizar un sistema de Costeo por Órdenes de trabajo cuando:",
+            opciones: [
+                "Ninguna de las anteriores",
+                "Todas las anteriores",
+                "Cuando cada producto se fabrica de acuerdo con las especificaciones del cliente",
+                "Cuando los productos se elaboran masivamente o en un proceso continuo",
+                "Cuando los productos manufacturados difieren en cuanto a los requerimientos de materiales y costos primos"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "¿Cuál de los sistemas de costos provee de información limitada sobre el costo de los productos durante un período y requiere de ajustes trimestrales o a finales del año para determinar el costo de los productos terminados?",
+            opciones: [
+                "Sistema de costos por órdenes específicas",
+                "Sistemas periódicos de acumulación de costos",
+                "Ninguna de las anteriores",
+                "Todas las anteriores",
+                "Sistema continuo de acumulación de costos"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "En un proceso de manufactura donde los diferentes productos que se fabrican no pasan por la misma serie de departamentos de producción o si lo hacen se les debe cargar diferentes valores de costos indirectos de fabricación aplicados debido a los distintos niveles de atención que recibe cada producto, se debe considerar:",
+            opciones: [
+                "Tasas de aplicación departamentales múltiples",
+                "Ninguna de las anteriores",
+                "Tasas de aplicación únicas a nivel de planta",
+                "Todas las anteriores",
+                "Tasas con base a las actividades"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "La función de un departamento de compras es hacer pedidos de materias primas y suministros necesarios para la producción, para lo cual comúnmente se utilizan tres formatos: una requisición de compras, una orden de compras y un informe de recepción. Aunque la orden de compra generalmente está impresa según las especificaciones de cada compañía, la mayor parte de los formatos incluye:",
+            opciones: [
+                "Opción b y c",
+                "Todas las anteriores",
+                "Fecha del pedido, lugar y fecha de entrega requerida, fecha de pago y firmas autorizadas",
+                "Número de la requisición, nombre del departamento o persona que hace la solicitud y la cantidad de artículos solicitados",
+                "Identificación del número del catálogo, descripción del artículo, precio unitario, precio total, costo de embarque, de manejo de seguro y costos relacionados",
+                "Opción a y c"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "En un sistema de costos por órdenes de producción los costos de materiales y mano de obra directa se acumulan y se registran a medida que se incurren, si la carga fabril se aplica al final del mes los costos de cada orden de producción se pueden denominar:",
+            opciones: [
+                "Costos reales",
+                "Ninguno de los anteriores",
+                "Costos normales",
+                "Todos los anteriores",
+                "Costos estimados"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "¿Cuál de los siguientes planteamientos no corresponde a las operaciones de manufactura?",
+            opciones: [
+                "Existen diferentes categorías en los inventarios tales como materias primas, procesos, suministros y repuestos",
+                "Todas las anteriores",
+                "El estado de ingresos representa el costo de los artículos manufacturados disponibles para la venta",
+                "Ninguna de las anteriores",
+                "Para revender es necesario un precio de ventas suficientemente alto que permita cubrir el costo de la compra más los gastos de operaciones"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "El documento fuente básico que informa al departamento de contabilidad de costos que han salido materiales del almacén recibe el nombre de:",
+            opciones: [
+                "Ninguna de las anteriores",
+                "Todas las anteriores",
+                "Requisición de materiales",
+                "Boleta de tiempo",
+                "Requisición de compra de materiales",
+                "Boleta de materiales"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "Los almacenistas son responsables del adecuado almacenamiento, protección y salida de todos los materiales bajo su custodia. Las salidas de materiales deben ser autorizadas por medio de un formato de requisición de materiales. En un sistema de costos por órdenes específicas, ¿cuál de las siguientes proposiciones no debe ser incluida en ese documento?",
+            opciones: [
+                "El tipo de artículo, cantidad y descripción",
+                "La autorización del gerente o del supervisor",
+                "Todas las anteriores",
+                "El departamento que devuelve el material y a cuál debe ser cargado",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "En un sistema de costos por órdenes de producción cuando se establece un nuevo trabajo es posible que algunos trabajadores temporalmente no tengan nada que hacer, el costo de ese tiempo debe cargarse a:",
+            opciones: [
+                "Ninguna de las anteriores",
+                "Inventario de productos en proceso",
+                "Costo de ventas",
+                "Carga fabril",
+                "Todas las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "¿Cuál de las siguientes proposiciones es incorrecta? Una empresa debe programar sus compras. De otra manera, su inventario se verá sobrecargado durante algunos periodos y tendrá faltantes durante otros. La meta de la administración es que:",
+            opciones: [
+                "Evitar el efectivo ocioso",
+                "Tener un nivel deseable de inventarios",
+                "Todas las anteriores",
+                "Su inversión en inventario representa un equilibrio óptimo entre los extremos de tener inventarios inadecuados e inventarios excesivos",
+                "Ninguna de las anteriores",
+                "Mantener un inventario excesivo e innecesario incrementa la rentabilidad de la empresa"
+            ],
+            correcta: 5
+        },
+        {
+            pregunta: "Tradicionalmente, los administradores han descubierto que la cantidad económica por ordenar (EOQ) es útil para:",
+            opciones: [
+                "Establecer el tamaño excepcional de los lotes de inventarios",
+                "Establecer el tamaño óptimo de los lotes de inventarios",
+                "Establecer el tamaño adecuado de los lotes de inventarios",
+                "Establecer el tamaño satisfactorio de los lotes de inventarios",
+                "Establecer el tamaño de los lotes de inventarios"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "Las empresas necesitan controlar el tiempo que cada empleado ha dedicado a los trabajos individuales durante cada día de su jornada laboral, el documento utilizado es:",
+            opciones: [
+                "Tarjeta de reloj",
+                "Tarjeta de tiempo",
+                "Todas las anteriores",
+                "Boletas de trabajo",
+                "Boleta diaria individual de tiempo",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "El enfoque de cero defectos reduce la incertidumbre en una organización mediante el fomento de una coordinación más estrecha con sus proveedores y sus clientes. Este enfoque evalúa, excepto por:",
+            opciones: [
+                "Todas las alternativas",
+                "Ninguna de las alternativas",
+                "Las prácticas de la administración",
+                "Reorganizar las plantas"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "La regla del costo o mercado más bajo establece que al inventario final de materiales debe asignarse el costo histórico o el valor de mercado corriente dependiendo de cuál sea más bajo. El valor de mercado corriente se define como el costo de reemplazo de un artículo o cuánto le costaría hoy a la empresa comprar un artículo de inventario. ¿Cuál de las siguientes proposiciones es correcta?",
+            opciones: [
+                "Si el costo de reemplazo es superior al costo histórico no es necesario un ajuste",
+                "Todas las anteriores",
+                "Ninguna de las anteriores",
+                "Si el costo de reemplazo es menor al costo histórico debe reducirse el inventario final de materiales e incrementarse el costo de los artículos manufacturados",
+                "La regla del CMMB está respaldada por la doctrina del conservatismo, que establece que todas las pérdidas potenciales deben contabilizarse en el periodo en que se presentan"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "La siguiente proposición: requiere de un menor esfuerzo de teneduría de libros. Corresponde a:",
+            opciones: [
+                "Costeo por órdenes de trabajo",
+                "Costeo por operaciones",
+                "Costeo ABC",
+                "Costeo Kaizen",
+                "Costeo por procesos"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "La bonificación por sobretiempo representa un costo adicional para el proceso productivo ya que las horas de tiempo extra son multiplicadas por la tarifa de bonificación. ¿Cuál de los siguientes tratamientos contables debe ser empleado para el registro del tiempo extra?",
+            opciones: [
+                "Todas las anteriores",
+                "Cuando el tiempo extra resulta de los requerimientos de una orden específica y no de una programación al azar, la bonificación por tiempo extra se cargará a la orden específica que generó el tiempo extra",
+                "La mayor cantidad de tiempo extra se genera de la programación al azar de trabajos y podría considerarse una bonificación por horas nocturnas o dominicales y cargarse al control de costos indirectos de fabricación",
+                "Ninguna de las anteriores",
+                "Si el tiempo extra se genera por la negligencia o la mano de obra ineficiente por parte del trabajador, la bonificación por tiempo extra debe cargarse como una pérdida"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "¿Cuál de los siguientes planteamientos relacionados con los materiales de desecho no es correcto?",
+            opciones: [
+                "Muchas empresas pagan una cierta cantidad de dinero para eliminar los desechos no vendibles",
+                "Se pueden volver a utilizar en el proceso de manufactura después de recibir un tratamiento adicional",
+                "Opción b y c",
+                "Todas las anteriores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "El tiempo ocioso se genera cuando los trabajadores no tienen asignado el trabajo a realizar pero se les paga por su tiempo. En una empresa que utilice un sistema de costos por órdenes específicas la forma correcta de contabilizar el tiempo ocioso sería:",
+            opciones: [
+                "Si el tiempo ocioso no se puede evitar y es anormal para el proceso de producción el costo de ese tiempo se carga a la cuenta Carga Fabril",
+                "Todas las alternativas",
+                "Si el tiempo ocioso es normal para el proceso de producción por negligencia o por ineficiencia el costo de ese tiempo podría cargarse a Carga Fabril",
+                "Ninguna de las anteriores",
+                "Si el tiempo ocioso es por negligencia o ineficiencias en la producción el costo de ese tiempo podría cargarse a la cuenta Carga Fabril"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "Las materias primas que sobran en un proceso de producción y que no pueden reintegrarse a la producción para el mismo propósito y pueden reelaborarse con el fin de venderlas como unidades buenas, se denomina:",
+            opciones: [
+                "Unidades dañadas",
+                "Unidades reprocesadas",
+                "Todas las anteriores",
+                "Ninguna de las anteriores",
+                "Material de desecho"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "Bajo el sistema Justo a Tiempo (JAT) la eliminación del desperdicio tiene como resultado a largo plazo un proceso fabril ágil, eficiente, orientado a la calidad y capaz de responder a los deseos del cliente. ¿Cuál de los siguientes enunciados no corresponde a los componentes básicos para la aplicación de la filosofía JAT para eliminar el desperdicio?",
+            opciones: [
+                "La participación de los empleados",
+                "Detección de los defectos a lo largo de la línea de producción",
+                "Todas las anteriores",
+                "La actitud de la empresa hacia la no calidad. La idea de “Hacerlo Bien”",
+                "La participación de la gerencia",
+                "Imponer equilibrio, sincronización, flujo en el proceso fabril, ya sea donde no exista o donde se les pueda mejorar"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "La modalidad (JAT) es:",
+            opciones: [
+                "Una filosofía industrial de eliminación de todo lo que implique desperdicio en el proceso de producción, desde las compras hasta la distribución",
+                "Es una filosofía para contrarrestar la fabricación ineficiente",
+                "Es un sistema para reducir inventarios",
+                "Todas las anteriores",
+                "Es un sistema para pasarles la responsabilidad a los proveedores",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "Los costos indirectos de fabricación hacen referencia al grupo de costos utilizado para acumular los costos indirectos de manufactura (se excluyen los gastos de venta, generales y administrativos porque son costos no relacionados con la manufactura). Los siguientes son ejemplos de costos indirectos de fabricación:",
+            opciones: [
+                "Mano de obra indirecta, materiales directos y arriendo del edificio de fábrica",
+                "Todas las anteriores",
+                "Calefacción, energía para oficina, depreciación del edificio y del equipo de fábrica",
+                "Ninguna de las anteriores",
+                "Mantenimiento del edificio, de los equipos e impuestos a la propiedad sobre el edificio de la fábrica"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "Las nóminas se preparan semanal, quincenal o mensualmente. Los sueldos brutos para un individuo se determinan multiplicando:",
+            opciones: [
+                "Las horas indicadas en la tarjeta de tiempo por la tasa por hora, más los días de descanso y cualquier bonificación o tiempo extra (sobretiempo)",
+                "Las horas indicadas en las tarjetas de tiempo por la tasa por hora, más cualquier bonificación o tiempo extra (sobretiempo)",
+                "Ninguna de las anteriores",
+                "Las horas indicadas en las boletas de tiempo por la tasa por hora, más cualquier bonificación o tiempo extra (sobretiempo)",
+                "Todas las anteriores"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "¿Cuál de las siguientes proposiciones no es correcta? Existen varios métodos que se pueden usar para asignar los costos de los departamentos de servicios a los departamentos de producción. Indistintamente del método de asignación que se utilice (método directo, escalonado o de álgebra lineal) después de distribuir dichos costos, se calculan las tasas generales para cada departamento de producción. Al decidir si se deben usar bases distintas para departamentos diferentes los contadores estudian:",
+            opciones: [
+                "Todas las anteriores",
+                "Siempre se considera que un solo factor ocasiona que no cambien los costos para evitar el trabajo innecesario",
+                "La relación de causa y efecto entre el costo y la base de asignación de los costos",
+                "Ninguna de las anteriores",
+                "La aplicación de bases de asignación que generen panoramas financieros favorables para sus departamentos aún cuando tengan que obviar la relación causa y efecto entre el costo y la base"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "Los costos indirectos se refieren a todos los costos que provienen de la fábrica, incluyen un gran número de costos. ¿Cuál no corresponde?",
+            opciones: [
+                "Materiales indirectos y mano de obra indirecta",
+                "Tiempo extra, ocioso o inactivo",
+                "Seguros, vacaciones y días festivos de todos los empleados",
+                "Impuestos patronales sobre la nómina de la fábrica",
+                "Electricidad, combustible y agua"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "Los costos de mantener un inventario insuficiente incluyen los siguientes aspectos:",
+            opciones: [
+                "Costos adicionales de transportación",
+                "Todas las anteriores",
+                "Costos adicionales debidos a la interrupción de la producción",
+                "Ninguna de las anteriores",
+                "Costos adicionales de compras (ocasionados por presiones de tiempo)",
+                "Descuentos por cantidad perdidos"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "111) La modalidad (JAT) es:",
+            opciones: [
+                "a) Es un sistema para reducir inventarios",
+                "b) Una filosofía industrial, de eliminación de todo lo que implique desperdicio en el proceso de producción, desde las compras hasta la distribución",
+                "c) Ninguna de las alternativas",
+                "d) Es una filosofía para contrarrestar la fabricación ineficiente",
+                "f) Es un sistema para pasarles la responsabilidad a los proveedores"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "112) Los costos indirectos se refieren a todos los costos que provienen de la fábrica, incluyen un gran número de costos. ¿Cuál no corresponde?",
+            opciones: [
+                "a) Materiales indirectos y Mano de obra indirecta",
+                "b) Electricidad, combustible y agua",
+                "c) Impuestos patronales sobre la nómina de la fábrica",
+                "d) Seguros, vacaciones y días festivos de todos los obreros",
+                "e) Tiempo extra, ocioso o inactivo de los empleados"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "113) Mantener cantidades excesivas de materias primas y de todos los insumos para fabricar los productos terminados ocasiona lo siguiente excepto por:",
+            opciones: [
+                "a) Costo adicional de espacio de almacenamiento",
+                "b) Incremento de costos de manejo y de las transferencias de inventarios",
+                "c) Incremento del riesgo de robos, de obsolescencia tecnológica y de deterioros físicos",
+                "d) Aumento de los costos administrativos relacionados con el mantenimiento de los registros",
+                "e) Incremento de los costos de los seguros e impuestos sobre la propiedad",
+                "f) Paralización del proceso productivo por falta de materias primas"
+            ],
+            correcta: 5
+        },
+        {
+            pregunta: "114) Los administradores consideran la calidad como una característica fundamental para reducir los costos de manufactura a largo plazo. Para ello aplican:",
+            opciones: [
+                "Ninguna de las alternativas",
+                "Las técnicas de corrección posterior a los hechos",
+                "Normativas como “prodúzcase y reprocésese en caso de que haya defectos”",
+                "Mejoramiento de los desperdicios",
+                "Todas las alternativas"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "119) ¿Cuál de las siguientes proposiciones es correcta? Una empresa debe programar sus compras, de otra manera su inventario se verá sobrecargado durante algunos periodos y tendrá faltantes de inventarios durante otros. La meta de la administración es que:",
+            opciones: [
+                "Todas las alternativas",
+                "Ninguna de las alternativas",
+                "Evitar el efectivo ocioso",
+                "Su inversión en inventarios representa un equilibrio óptimo entre los extremos",
+                "Tener un nivel deseable de inventarios",
+                "Mantener un inventario excesivo innecesario reduce la rentabilidad de la empresa"
+            ],
+            correcta: 5
+        },
+        {
+            pregunta: "120) Al contrario de los desechos, las unidades defectuosas requieren de un trabajo adicional antes de que puedan venderse como productos de primera calidad. ¿Cuál de los siguientes métodos utilizados para contabilizar los costos adicionales ocurridos para corregir las unidades defectuosas es incorrecto?",
+            opciones: [
+                "Cuando se determina la tasa de estimación de los costos indirectos de fábrica al inicio del año, los contadores deben incluir una estimación de los costos de reprocesamiento como costos indirectos de fábrica adicionales",
+                "Si las unidades defectuosas provienen de trabajos que impliquen requerimientos poco usuales, los costos adicionales de reprocesamiento deberán tratarse como costos directos de esa orden de trabajo",
+                "Ninguna de las alternativas",
+                "Los costos de reprocesamiento se cargan a costos indirectos de fábrica control y a una cuenta de mayor auxiliar denominada Costos de procesamiento",
+                "Si las unidades defectuosas se producen regularmente y son el resultado de requerimientos específicos de determinados trabajos, los costos deberán tratarse como costos indirectos departamentales",
+                "Todas las alternativas"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "121) La siguiente proposición “ … en lugar de gastar mucho dinero para corregir las unidades … a efecto de que puedan venderse como productos de primera calidad, la empresa puede encontrar más rentable venderlas en su estado actual…” corresponde a, excepto por:",
+            opciones: [
+                "Ninguna de las alternativas",
+                "Unidades dañadas",
+                "Todas las alternativas",
+                "Desperdicios",
+                "Reproceso"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "122) La siguiente expresión “hacen ahora posible reducciones más cuantiosas en los inventarios sin sacrificar la confiabilidad de los servicios” corresponde a, excepto por:",
+            opciones: [
+                "La manufactura inflexible",
+                "Todas las alternativas",
+                "Ninguna de las alternativas",
+                "Justo a tiempo"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "123) Los costos de mantener un inventario insuficiente incluyen los siguientes aspectos:",
+            opciones: [
+                "Descuentos por cantidad perdidos",
+                "Costos adicionales de transportación",
+                "Costos adicionales de compras (ocasionados por presiones de tiempo)",
+                "Todas las alternativas"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "124) La mayoría de las empresas cuentan con un departamento de compras cuya función es hacer pedidos de materias primas y suministros necesarios para la producción. ¿Cuáles son los tres formatos utilizados comúnmente?",
+            opciones: [
+                "Una requisición de compras, una orden de compra y un informe de recepción",
+                "Todas las alternativas",
+                "Ninguna de las alternativas",
+                "Una orden de compra, una solicitud de compras y el informe de requisición",
+                "Solicitud de compras, una orden de compra y el informe de calidad"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "125) Bajo el sistema de inventario perpetuo, la compra de materiales se registra en una cuenta llamada “inventario de materiales”, en lugar de hacerlo en una cuenta de compras. Si existe un inventario inicial de materiales, también debe registrarse como un débito en la cuenta de inventario de materiales. Cuando se utilizan los materiales, sucede lo siguiente:",
+            opciones: [
+                "La cuenta de inventario de materiales se debita por el costo de los materiales usados con su correspondiente crédito en la cuenta de inventario de trabajos en proceso",
+                "Todas las alternativas",
+                "La cuenta de inventario de materiales se acredita por el costo de los materiales usados con su correspondiente crédito en la cuenta de inventario de trabajos en proceso",
+                "Crédito a la cuenta de inventario de materiales por el costo de los materiales utilizados y Débito a la cuenta de inventario de Producción en Proceso",
+                "Ninguna de las alternativas"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "126) Cuando se emplea un sistema de inventario perpetuo deben mantenerse tarjetas de registro del libro mayor auxiliar a fin de contabilizar los inventarios de materiales. Este sistema requiere los siguientes controles:",
+            opciones: [
+                "Ninguna de las alternativas",
+                "Todas las alternativas",
+                "El libro mayor auxiliar de materiales tiene una tarjeta de registro de inventario separada para cada tipo de artículo en el inventario",
+                "Requiere un conteo físico de los materiales disponibles al menos una vez al año con el fin de revisar algún posible error o pérdida producidos por robo, deterioro o daño",
+                "El total de los materiales de las tarjetas de registro de materiales en el libro mayor auxiliar debe ser igual al monto en la cuenta de control de inventario de materiales en el libro mayor general"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "127) Es de gran importancia que una compañía cuente con un buen sistema de control de inventario de materiales, porque esto le permite a las empresas grandes beneficios. ¿Cuál de los siguientes enunciados es incorrecto?",
+            opciones: [
+                "El control del inventario de materiales es el resultado de la compra de materias primas y partes oportunas y la reducción del inventario es el resultado del uso normal y de encontrar usos alternativos o desechar los ítems innecesarios",
+                "La compra eficiente, la administración y la inversión en materiales dependen de un pronóstico exacto de ventas y la programación de la producción",
+                "El logro de un buen control mantiene los costos a un nivel mínimo y la producción de planta en un plan de trabajo constante e ininterrumpido",
+                "La inversión óptima en inventario se basa en técnicas cuantitativas diseñadas para minimizar el costo de mantener y organizar el inventario"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "130) En un Sistema de Inventario perpetuo la compra de materiales directos se registra en la cuenta:",
+            opciones: [
+                "Ninguna de las alternativas",
+                "Todas las anteriores",
+                "Inventario de materiales directos",
+                "Compras",
+                "Inventario suministros"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "132) ¿Qué nivel de capacidad productiva no considera la demanda del producto, pero al mismo tiempo tiene en cuenta las interrupciones previstas e inevitables en la producción?",
+            opciones: [
+                "Ninguna de las alternativas",
+                "Capacidad productiva a corto plazo",
+                "Capacidad productiva normal",
+                "Todas las alternativas",
+                "Capacidad productiva realista o práctica"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "133) El documento fuente básico que informa al departamento de contabilidad de costos que han salido materiales del almacén recibe el nombre de:",
+            opciones: [
+                "Requisición de materiales",
+                "Ninguna de las alternativas",
+                "Boleta de materiales",
+                "Boleta de tiempo"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "134) Es de gran importancia que una compañía cuente con un buen sistema de control de inventario de materiales que permita mantener los costos a un nivel mínimo y la producción de planta en un plan de trabajo constante e ininterrumpido. Los siguientes conceptos deben emplearse en un sistema de control de inventarios excepto por:",
+            opciones: [
+                "Las compras eficientes, la administración y la inversión en materiales dependen de un pronóstico exacto de ventas y de la programación de la producción",
+                "El inventario es el resultado de la compra de materias primas y suministros, así como también de la aplicación de la mano de obra y los costos indirectos de fabricación a las materias primas para producir artículos terminados",
+                "La reducción de inventario es el resultado del uso normal y de encontrar usos alternativos o desechar los ítems innecesarios",
+                "La inversión óptima en inventario se basa en técnicas cualitativas diseñadas para minimizar el costo de mantener y organizar el inventario"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "Aunque la orden de compra generalmente está impresa según las especificaciones de cada compañía, la mayor parte de los formatos incluye:",
+            opciones: [
+                "Identificación del número de catálogo, descripción del artículo, precio unitario, precio total, costo de embarque, de manejo, de seguros y de costos relacionados",
+                "Todas las alternativas",
+                "Fecha del pedido, lugar y fecha de entrega requerida, fecha de pago y firmas autorizadas",
+                "Número de la requisición, nombre del departamento o persona que hace la solicitud y la cantidad de artículos solicitados",
+                "Ninguna de las anteriores"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "Al analizar la eficiencia de los trabajadores en la fábrica y los datos de costo la gerencia debe considerar:",
+            opciones: [
+                "Horas y Bolívares totales de mano de obra",
+                "Un desglose de las horas trabajadas",
+                "Todas las alternativas",
+                "Ninguna de las alternativas",
+                "Horas de mano de obra ociosa"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "Los almacenistas son responsables del adecuado almacenamiento, protección y salida de todos los materiales bajo su custodia. La salida de materiales debe ser autorizada por medio de un formato de requisición de materiales. En un sistema de costo por órdenes específicas ¿cuál de las siguientes proposiciones no debe ser incluida en ese documento?",
+            opciones: [
+                "El tipo de artículo, cantidad y descripción",
+                "Ninguna de las alternativas",
+                "La autorización del gerente o del supervisor",
+                "Todas las alternativas"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "Los costos indirectos de fabricación subaplicados que resultan de significativos incrementos imprevistos en los precios deberían anularse:",
+            opciones: [
+                "Disminuyendo el costo de ventas, el inventario de productos en proceso y productos terminados",
+                "Ninguna de las alternativas",
+                "Todas las alternativas",
+                "Aumentando el costo de ventas, el inventario de producción en proceso y productos terminados",
+                "Aumentando el costo de ventas"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "¿Cuál de los sistemas de costos provee de información limitada sobre el costo de los productos durante un período y requiere de ajustes trimestrales o a finales del año para determinar el costo de los productos terminados?",
+            opciones: [
+                "Sistemas periódicos de acumulación de costos",
+                "Ninguna de las alternativas",
+                "Sistema de costos por órdenes específicas",
+                "Sistemas continuos de acumulación de costos",
+                "Todas las alternativas"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "El método de control de inventarios en el que se revisan los materiales disponibles en un ciclo regular o periódico recibe el nombre de:",
+            opciones: [
+                "Ninguna de las alternativas",
+                "Método de doble compartimiento",
+                "Método mínimo máximo",
+                "Todas las alternativas (Pedido cíclico)"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "Es de gran importancia que una compañía cuente con un buen sistema de control de inventario de materiales. El logro de un buen control mantiene los costos a nivel mínimo y la producción de planta en un plan de trabajo constante e ininterrumpido. De los siguientes conceptos ¿cuál de ellos no debe emplearse en un sistema de control de inventarios?",
+            opciones: [
+                "Ninguna de las alternativas",
+                "La reducción del inventario es el resultado del uso anormal y de encontrar usos alternativos o desechar los ítems innecesarios",
+                "La inversión óptima en inventarios se basa en técnicas cuantitativas diseñadas para minimizar el costo de mantener y organizar el inventario",
+                "La compra eficiente de administración y la inversión de materiales depende de un pronóstico exacto de ventas y de la programación de la producción",
+                "Todas las alternativas"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "149) Si los sistemas de contabilidad generan datos de costos exactos las compañías pueden:",
+            opciones: [
+                "Tomar decisiones acertadas",
+                "Ninguna de las alternativas",
+                "Seleccionar diseños que añadan valor",
+                "Todas las alternativas",
+                "Vender sus productos a un precio superior al costo"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "150) El documento fuente básico que informa al departamento de contabilidad que han salido materiales del almacén recibe el nombre de:",
+            opciones: [
+                "Todas las alternativas",
+                "Boleta de materiales",
+                "Requisición de compra de materiales",
+                "Requisición de insumos",
+                "Ninguna de las alternativas (Requisición de materiales)"
+            ],
+            correcta: 4
+        },
+        {
+            pregunta: "151) La función de un departamento de almacén/compras relacionada con la solicitud de materias primas y suministros para la producción utiliza una requisición de compras. ¿Cuál de los siguientes enunciados corresponde a una requisición de compras?",
+            opciones: [
+                "Identificación del número del catálogo, descripción del artículo, precio unitario, precio total, costo de embarque, de manejo, de seguro y costos relacionados",
+                "Número de requisición, nombre del departamento, persona que hace la solicitud, código, descripción, cantidad de artículos solicitados y firmas autorizadas",
+                "Costo total de toda la requisición, fecha del pedido, fecha de entrega requerida, fecha de cancelación y firmas autorizadas",
+                "Ninguna de las alternativas",
+                "Todas las alternativas"
+            ],
+            correcta: 1
+        },
+        {
+            pregunta: "152) El método de control de inventarios en el que se revisan los materiales disponibles en un ciclo regular o periódico recibe el nombre de:",
+            opciones: [
+                "Ninguna de las alternativas",
+                "Sistema de pedido automático",
+                "Todas las alternativas",
+                "Método de doble compartimiento",
+                "Método mínimo máximo",
+                "El pedido cíclico"
+            ],
+            correcta: 5
+        },
+        {
+            pregunta: "153) En un sistema de inventario periódico la compra de materiales directos se registra en la cuenta:",
+            opciones: [
+                "Compras",
+                "Todas las alternativas",
+                "Ninguna de las alternativas",
+                "Inventario de materiales directos",
+                "Inventario de suministros"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "154) Es de gran importancia que una compañía cuente con un buen sistema de control de inventarios de materiales que permita mantener los costos a un nivel mínimo y la producción de planta en un plan de trabajo constante e ininterrumpido. Los siguientes conceptos deben emplearse en un sistema de control de inventarios, excepto:",
+            opciones: [
+                "El inventario es el resultado de la compra de materias primas y partes, así como también de la aplicación de la mano de obra y los costos indirectos de fabricación a las materias primas para producir artículos terminados",
+                "La inversión óptima del inventario se basa en técnicas cuantitativas diseñadas para minimizar el costo de mantener y organizar el inventario",
+                "La reducción del inventario es el resultado del uso normal y de encontrar usos alternativos o desechar los ítems innecesarios",
+                "Las compras ineficientes, la administración y la inversión en materiales dependen de un pronóstico inexacto de ventas y de la programación de la producción"
+            ],
+            correcta: 3
+        },
+        {
+            pregunta: "158) El documento fuente que informa al departamento de contabilidad de costos que han salido materiales del almacén recibe el nombre de:",
+            opciones: [
+                "Ninguna de las alternativas",
+                "Requisición de compra de materiales",
+                "Todas las alternativas",
+                "Orden de compra de materiales",
+                "Boleta de materiales"
+            ],
+            correcta: 0
+        },
+        {
+            pregunta: "159) La capacidad que se refiere a la falta temporal del uso de las instalaciones que resulta de una disminución de la demanda por productos o servicios de la empresa recibe el nombre de:",
+            opciones: [
+                "Todas las alternativas",
+                "Capacidad excesiva",
+                "Capacidad Ociosa",
+                "Capacidad fábrica",
+                "Ninguna de las alternativas"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "161) Los documentos fuentes utilizados para el control de la Mano de obra en un sistema de costeo por órdenes de trabajo:",
+            opciones: [
+                "Boleta de tiempo",
+                "Ninguna de las alternativas",
+                "Todas las anteriores",
+                "Tarjeta de tiempo",
+                "Tarjeta de reloj",
+                "Boleta diaria individual de tiempo"
+            ],
+            correcta: 2
+        },
+        {
+            pregunta: "162) La capacidad que se refiere a la falta temporal de uso de las instalaciones que resulta de una disminución de la demanda por los productos o servicios recibe el nombre de:",
+            opciones: [
+                "Capacidad teórica",
+                "Ninguna de las alternativas",
+                "Capacidad productiva",
+                "Todas las alternativas",
+                "Capacidad excesiva",
+                "Capacidad ociosa"
+            ],
+            correcta: 5
+        }
+    ];
+
+    let preguntasDisponibles = [...preguntas];
+    let preguntaActual = null;
+    let aciertos = 0;
+    let errores = 0;
+    let respondidas = 0;
+
+    function cargarPregunta() {
+        document.getElementById('feedback').textContent = '';
+        document.getElementById('next-btn').style.display = 'none';
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+
+        if (preguntasDisponibles.length === 0) {
+            document.getElementById('question-text').textContent = `¡Ronda completada! Resultado final: ${aciertos} aciertos y ${errores} errores de ${preguntas.length} preguntas.`;
+            document.getElementById('next-btn').textContent = 'Practicar de nuevo';
+            document.getElementById('next-btn').style.display = 'block';
+            document.getElementById('next-btn').onclick = () => location.reload();
+            return;
+        }
+
+        const randomIndex = Math.floor(Math.random() * preguntasDisponibles.length);
+        preguntaActual = preguntasDisponibles[randomIndex];
+        preguntasDisponibles.splice(randomIndex, 1);
+
+        respondidas++;
+        document.getElementById('progress').textContent = `Pregunta ${respondidas} de ${preguntas.length}`;
+        document.getElementById('question-text').textContent = preguntaActual.pregunta;
+
+        preguntaActual.opciones.forEach((opcion, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opcion;
+            btn.onclick = () => verificarRespuesta(index, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function verificarRespuesta(indiceSeleccionado, botonPresionado) {
+        const botones = document.querySelectorAll('.option-btn');
+        botones.forEach(btn => btn.disabled = true);
+
+        const feedback = document.getElementById('feedback');
+
+        if (indiceSeleccionado === preguntaActual.correcta) {
+            botonPresionado.classList.add('correct');
+            feedback.textContent = '✅ ¡Excelente! Respuesta correcta.';
+            feedback.style.color = '#28a745';
+            aciertos++;
+        } else {
+            botonPresionado.classList.add('incorrect');
+            botones[preguntaActual.correcta].classList.add('correct');
+            feedback.textContent = '❌ Incorrecto. Revisa la opción marcada en verde.';
+            feedback.style.color = '#dc3545';
+            errores++;
+        }
+
+        document.getElementById('score').textContent = `Aciertos: ${aciertos} | Errores: ${errores}`;
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    cargarPregunta();
+</script>
+
+</body>
+</html>
